@@ -1,10 +1,132 @@
-// Vjezba 8, zadatak 4: napisite klase Item, Book, Film, Member i Library iznad main.
-
 #include <iostream>
 #include <string>
 #include <vector>
+using namespace std;
 
-// ovdje napisite klase
+class Item
+{
+protected:
+    string title;
+public:
+    Item(string t) : title(t)
+    {
+    }
+
+    virtual ~Item()
+    {
+    }
+
+    virtual void print() const
+    {
+        cout << title;
+    }
+};
+
+class Book : public Item
+{
+    string author;
+public:
+    Book(string t, string a) : Item(t), author(a)
+    {
+    }
+
+    void print() const override
+    {
+        cout << title << " (" << author << ")";
+    }
+};
+
+class Film : public Item
+{
+    int minutes;
+public:
+    Film(string t, int m) : Item(t), minutes(m)
+    {
+    }
+
+    void print() const override
+    {
+        cout << title << " [" << minutes << " min]";
+    }
+};
+
+class Member
+{
+    string name;
+    vector<Item*> items;
+public:
+    Member(string n) : name(n)
+    {
+    }
+
+    void receive(Item* item)
+    {
+        items.push_back(item);
+    }
+
+    Item* give(size_t index)
+    {
+        if (index >= items.size())
+        {
+            return nullptr;
+        }
+        Item* item = items[index];
+        items.erase(items.begin() + index);
+        return item;
+    }
+
+    void print() const
+    {
+        cout << name << ":";
+        for (Item* item : items)
+        {
+            cout << " ";
+            item->print();
+        }
+        cout << endl;
+    }
+};
+
+class Library
+{
+    vector<Item*> items;
+public:
+    void add(Item* item)
+    {
+        items.push_back(item);
+    }
+
+    bool lend(size_t index, Member& member)
+    {
+        if (index >= items.size())
+        {
+            return false;
+        }
+        member.receive(items[index]);
+        items.erase(items.begin() + index);
+        return true;
+    }
+
+    void take_back(Member& member, size_t index)
+    {
+        Item* item = member.give(index);
+        if (item != nullptr)
+        {
+            items.push_back(item);
+        }
+    }
+
+    void print() const
+    {
+        cout << "knjiznica:";
+        for (Item* item : items)
+        {
+            cout << " ";
+            item->print();
+        }
+        cout << endl;
+    }
+};
 
 int main()
 {
@@ -20,7 +142,7 @@ int main()
 
     Member ana("Ana");
     lib.lend(1, ana);
-    std::cout << lib.lend(5, ana) << '\n';
+    cout << lib.lend(5, ana) << '\n';
     lib.print();
     ana.print();
 
@@ -29,14 +151,3 @@ int main()
     ana.print();
     return 0;
 }
-
-/*
-Ocekivani ispis:
-
-    knjiznica: Dina (Frank Herbert) Dina [155 min] 2001: Odiseja u svemiru (Arthur C. Clarke)
-    0
-    knjiznica: Dina (Frank Herbert) 2001: Odiseja u svemiru (Arthur C. Clarke)
-    Ana: Dina [155 min]
-    knjiznica: Dina (Frank Herbert) 2001: Odiseja u svemiru (Arthur C. Clarke) Dina [155 min]
-    Ana:
-*/
