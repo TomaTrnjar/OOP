@@ -1,36 +1,92 @@
-// Vjezba 8, zadatak 3: napisite klase Vehicle, Car i Truck iznad main.
-
 #include <iostream>
 #include <string>
 #include <vector>
+using namespace std;
 
-// ovdje napisite klase
+class Vehicle
+{
+protected:
+    string name;
+    double km;
+    double base;
+public:
+    Vehicle(string n, double k, double b) : name(n), km(k), base(b)
+    {
+    }
+
+    virtual ~Vehicle()
+    {
+    }
+
+    virtual double consumption() const
+    {
+        return base;
+    }
+
+    double fuel() const
+    {
+        return km * consumption() / 100;
+    }
+
+    virtual void print() const
+    {
+        cout << name << ": " << fuel() << " l";
+    }
+};
+
+class Car : public Vehicle
+{
+    bool eco;
+public:
+    Car(string n, double k, double b, bool e) : Vehicle(n, k, b), eco(e)
+    {
+    }
+
+    double consumption() const override
+    {
+        if (eco)
+        {
+            return Vehicle::consumption() * 0.8;
+        }
+        return Vehicle::consumption();
+    }
+};
+
+class Truck : public Vehicle
+{
+    int cargo;
+public:
+    Truck(string n, double k, double b, int c) : Vehicle(n, k, b), cargo(c)
+    {
+    }
+
+    double consumption() const override
+    {
+        return Vehicle::consumption() + 2 * cargo;
+    }
+
+    void print() const override
+    {
+        Vehicle::print();
+        cout << " (teret " << cargo << " t)";
+    }
+};
 
 int main()
 {
-    // Car: ime, kilometri, osnovna potrosnja (l/100 km), eco nacin
     Car clio("Clio", 200, 6.0, false);
     Car yaris("Yaris", 200, 6.0, true);
-    // Truck: ime, kilometri, osnovna potrosnja (l/100 km), teret u tonama
     Truck iveco("Iveco", 300, 20.0, 5);
 
-    std::vector<Vehicle*> fleet = {&clio, &yaris, &iveco};
+    vector<Vehicle*> fleet = {&clio, &yaris, &iveco};
 
     double total = 0;
-    for (Vehicle* v : fleet) {
+    for (Vehicle* v : fleet)
+    {
         v->print();
-        std::cout << '\n';
+        cout << '\n';
         total += v->fuel();
     }
-    std::cout << "ukupno: " << total << " l\n";
+    cout << "ukupno: " << total << " l\n";
     return 0;
 }
-
-/*
-Ocekivani ispis:
-
-    Clio: 12 l
-    Yaris: 9.6 l
-    Iveco: 90 l (teret 5 t)
-    ukupno: 111.6 l
-*/
